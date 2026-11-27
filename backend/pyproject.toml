@@ -23,7 +23,7 @@ dependencies = [
     "PyJWT[crypto]>=2.8",
     "pydantic>=2.7",
     # Errori a GlitchTip (ADR 0019).
-    "sentry-sdk>=2.20",
+    "sentry-sdk>=2.20,<3",
 ]
 
 [project.optional-dependencies]
