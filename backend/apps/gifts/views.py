@@ -206,6 +206,26 @@ class WishViewSet(viewsets.ModelViewSet):
         wish.clear_gift()
         return Response(self.get_serializer(wish).data)
 
+    @extend_schema(request=None, responses={200: WishSerializer})
+    @action(detail=True, methods=["post", "delete"], url_path="bought")
+    def bought(self, request, list_pk=None, pk=None):
+        """"Comprato" (ADR 0021): POST lo segna, DELETE lo toglie.
+
+        Lo fa chi scrive la lista, quando il regalo se l'e' preso da se'. Non
+        guarda ne' tocca la spunta di chi regala: chi non vede le spunte non
+        deve scoprirle da qui.
+        """
+        wish = self.get_object()
+        if request.method == "POST":
+            if not wish.is_bought:
+                wish.bought_at = timezone.now()
+                wish.bought_by = request.user
+        else:
+            wish.bought_at = None
+            wish.bought_by = None
+        wish.save(update_fields=["bought_at", "bought_by", "updated_at"])
+        return Response(self.get_serializer(self.get_object()).data)
+
 
 class InviteView(APIView):
     """L'invito a scrivere una lista insieme: anteprima (GET) e ingresso (POST).
@@ -806,6 +826,11 @@ class SharedGiftView(APIView):
         if wish.is_gifted:
             return Response(
                 {"detail": _("Qualcuno l'ha appena regalato: ricarica la lista.")},
+                status=status.HTTP_409_CONFLICT,
+            )
+        if wish.is_bought:
+            return Response(
+                {"detail": _("Ce l'ha gia': se l'e' comprato da se'. Ricarica la lista.")},
                 status=status.HTTP_409_CONFLICT,
             )
         if wish.is_blocked:

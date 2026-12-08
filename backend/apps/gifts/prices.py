@@ -31,7 +31,7 @@ def targets_due(limit: int) -> list[tuple[str, str]]:
     today = timezone.localdate()
     wishes = (
         Wish.objects.exclude(url="")
-        .filter(gifted_at=None, wish_list__deleted_at=None)
+        .filter(gifted_at=None, bought_at=None, wish_list__deleted_at=None)
         .exclude(wish_list__event_date__lt=today)
         .order_by(F("price_checked_at").asc(nulls_first=True))
     )

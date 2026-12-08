@@ -198,6 +198,8 @@ class WishSerializer(ImageFieldsMixin, PriceMixin, serializers.ModelSerializer):
         source="requires", queryset=Wish.objects.all(), required=False, allow_null=True
     )
     requires_title = serializers.SerializerMethodField()
+    # "Comprato" da chi scrive la lista (ADR 0021): suo, quindi sempre visibile.
+    bought = serializers.BooleanField(source="is_bought", read_only=True)
 
     class Meta:
         model = Wish
@@ -218,6 +220,7 @@ class WishSerializer(ImageFieldsMixin, PriceMixin, serializers.ModelSerializer):
             "watching",
             "gifted",
             "gifted_by_name",
+            "bought",
             "created_at",
             "updated_at",
         ]
@@ -473,6 +476,9 @@ class SharedWishSerializer(PriceMixin, serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     # Il regalo con cui va (stessa lista): si spunta solo dopo quello.
     requires_id = serializers.SerializerMethodField()
+    # L'ha comprato chi scrive la lista (ADR 0021): non si spunta piu'. Non e'
+    # una sorpresa da tenere, quindi lo vede anche il proprietario.
+    bought = serializers.BooleanField(source="is_bought", read_only=True)
 
     class Meta:
         model = Wish
@@ -492,6 +498,7 @@ class SharedWishSerializer(PriceMixin, serializers.ModelSerializer):
             "gifted",
             "gifted_by_name",
             "mine",
+            "bought",
         ]
         read_only_fields = fields
 
@@ -638,7 +645,8 @@ class SavedListSerializer(serializers.ModelSerializer):
         return self._items(obj).count() if obj.is_available else 0
 
     def get_free_count(self, obj: SavedList) -> int:
-        return self._items(obj).filter(gifted_at=None).count() if obj.is_available else 0
+        free = self._items(obj).filter(gifted_at=None, bought_at=None)
+        return free.count() if obj.is_available else 0
 
 
 class WatchSerializer(serializers.Serializer):
@@ -725,6 +733,8 @@ class WatchSerializer(serializers.Serializer):
         if obj.idea_id:
             return obj.idea.status != GiftIdea.Status.IDEA
         wish = obj.wish
+        if wish.is_bought:
+            return True
         if self._member(wish.wish_list) and not wish.wish_list.show_gifted:
             return None
         return wish.is_gifted

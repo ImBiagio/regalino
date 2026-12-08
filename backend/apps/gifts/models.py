@@ -236,6 +236,19 @@ class Wish(BaseModel):
     gifted_by_name = models.CharField(max_length=80, blank=True)
     claim_key_hash = models.CharField(max_length=64, blank=True)
 
+    # "Comprato": l'ha preso chi scrive la lista (ADR 0021). E' un'altra cosa
+    # dalla spunta di chi regala: non tocca la sorpresa (chi scrive la lista lo
+    # vede sempre, le spunte degli altri no) e non cancella una spunta gia'
+    # data. Sul link il regalo risulta preso: nessuno lo compra piu'.
+    bought_at = models.DateTimeField(null=True, blank=True)
+    bought_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="wishes_bought",
+    )
+
     history = HistoricalRecords(excluded_fields=["claim_key_hash"])
 
     class Meta:
@@ -249,6 +262,15 @@ class Wish(BaseModel):
         return self.gifted_at is not None
 
     @property
+    def is_bought(self) -> bool:
+        return self.bought_at is not None
+
+    @property
+    def is_taken(self) -> bool:
+        """Non serve piu' a nessuno: qualcuno lo regala o chi scrive la lista l'ha comprato."""
+        return self.is_gifted or self.is_bought
+
+    @property
     def required_gift(self) -> Wish | None:
         """Il regalo che deve arrivare prima, se c'e' ancora (la cancellazione e' logica)."""
         required = self.requires
@@ -256,9 +278,9 @@ class Wish(BaseModel):
 
     @property
     def is_blocked(self) -> bool:
-        """Non ancora spuntabile: il regalo con cui va non e' stato preso."""
+        """Non ancora spuntabile: il regalo con cui va non e' stato preso (ne' comprato)."""
         required = self.required_gift
-        return required is not None and not required.is_gifted
+        return required is not None and not required.is_taken
 
     def clear_gift(self) -> None:
         self.gifted_at = None

@@ -48,6 +48,7 @@ wish_detail = WishViewSet.as_view(
 )
 wish_gift = WishViewSet.as_view({"delete": "clear_gift"})
 wish_watch = WishViewSet.as_view({"post": "watch", "delete": "watch"})
+wish_bought = WishViewSet.as_view({"post": "bought", "delete": "bought"})
 
 urlpatterns = [
     path("images", ImageUploadView.as_view(), name="image-upload"),
@@ -87,6 +88,7 @@ urlpatterns = [
     path("lists/<uuid:list_pk>/items/<uuid:pk>", wish_detail, name="wish-detail"),
     path("lists/<uuid:list_pk>/items/<uuid:pk>/gift", wish_gift, name="wish-gift"),
     path("lists/<uuid:list_pk>/items/<uuid:pk>/watch", wish_watch, name="wish-watch"),
+    path("lists/<uuid:list_pk>/items/<uuid:pk>/bought", wish_bought, name="wish-bought"),
     path("notifications", NotificationsView.as_view(), name="notifications"),
     path("watches", WatchesView.as_view(), name="watches"),
     path("watches/<uuid:pk>", WatchDetailView.as_view(), name="watch"),

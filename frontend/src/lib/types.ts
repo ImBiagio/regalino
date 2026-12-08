@@ -103,6 +103,8 @@ export interface Wish {
   /** `null` quando la lista nasconde le spunte al proprietario. */
   gifted: boolean | null
   gifted_by_name: string
+  /** L'ha comprato chi scrive la lista (ADR 0021): sempre visibile, non e' una sorpresa. */
+  bought: boolean
   created_at: string
   updated_at: string
 }
@@ -222,6 +224,8 @@ export interface SharedWish {
   gifted_by_name: string
   /** Spuntato dall'utente loggato che guarda: puo' togliere la spunta. */
   mine: boolean
+  /** Se l'e' comprato chi scrive la lista (ADR 0021): preso, non si spunta. */
+  bought: boolean
 }
 
 /** Una lista inclusa, come la vede chi ha il link di quella che la include. */

@@ -168,6 +168,11 @@ function SaveListButton({ token, saved }: { token: string; saved: boolean }) {
  * (`gifted === false`): per chi scrive la lista, o una lista inclusa, lo
  * stato arriva `null` e il bottone non c'e'.
  */
+/** Non serve piu' a nessuno: spuntato da chi regala o comprato da chi scrive la lista. */
+function isTaken(item: SharedWish): boolean {
+  return item.gifted === true || item.bought
+}
+
 function SharedCards({
   items,
   isMine,
@@ -212,7 +217,7 @@ function SharedCards({
             url={item.url}
             quantity={item.quantity}
             notes={item.notes}
-            taken={Boolean(item.gifted) && !mine}
+            taken={isTaken(item) && !mine}
             detail={required && interpolate(gettext('Va con «%s»'), [required.title])}
             trend={
               <PriceTrend
@@ -223,7 +228,7 @@ function SharedCards({
             }
             corner={
               item.url &&
-              item.gifted !== true && (
+              !isTaken(item) && (
                 <WatchBell
                   watching={item.watching}
                   pending={watching}
@@ -233,23 +238,29 @@ function SharedCards({
             }
             onImage={item.image ? () => onView(item) : undefined}
             badge={
-              item.gifted && (
-                <GiftBadge
-                  icon={mine ? 'favorite' : 'check_circle'}
-                  className={clsx(item.id === justClaimed && 'pop')}
-                >
-                  {mine
-                    ? gettext('Lo regali tu')
-                    : item.gifted_by_name
-                      ? interpolate(gettext('Lo regala %s'), [item.gifted_by_name])
-                      : gettext('Già preso')}
-                </GiftBadge>
+              item.bought ? (
+                // Se l'e' preso da se' lo dice anche a chi l'aveva spuntato:
+                // puo' annullare la sua spunta e scegliere altro.
+                <GiftBadge icon="shopping_bag">{gettext('Ce l’ha già')}</GiftBadge>
+              ) : (
+                item.gifted && (
+                  <GiftBadge
+                    icon={mine ? 'favorite' : 'check_circle'}
+                    className={clsx(item.id === justClaimed && 'pop')}
+                  >
+                    {mine
+                      ? gettext('Lo regali tu')
+                      : item.gifted_by_name
+                        ? interpolate(gettext('Lo regala %s'), [item.gifted_by_name])
+                        : gettext('Già preso')}
+                  </GiftBadge>
+                )
               )
             }
             footer={
               <div className="grid gap-1">
-                {item.gifted === false ? (
-                  required && required.gifted !== true ? (
+                {item.gifted === false && !item.bought ? (
+                  required && !isTaken(required) ? (
                     <button
                       type="button"
                       className="btn-outlined btn-sm w-full"
@@ -422,16 +433,16 @@ function SharedList({ token, list }: { token: string; list: SharedWishList }) {
     item.gifted === true && (item.mine || Boolean(claims[item.id]))
   // Conteggi e filtri su tutto: anche i regali delle liste incluse (ADR 0008).
   const everything = [...list.items, ...list.sections.flatMap((section) => section.items)]
-  const free = everything.filter((item) => item.gifted === false).length
-  const taken = everything.filter((item) => item.gifted === true).length
+  const free = everything.filter((item) => item.gifted === false && !item.bought).length
+  const taken = everything.filter(isTaken).length
   // Di default si vede cosa resta da prendere (piu' i propri, per poterli
   // annullare); se e' tutto preso, si vede tutto.
   const [view, setView] = useState<View>(free > 0 ? 'free' : 'all')
   // Prima quelli ancora liberi: sono quelli che servono a chi regala.
   const visible = (all: SharedWish[]) =>
     [...all]
-      .filter((item) => view === 'all' || !item.gifted || isMine(item))
-      .sort((a, b) => Number(Boolean(a.gifted)) - Number(Boolean(b.gifted)))
+      .filter((item) => view === 'all' || !isTaken(item) || isMine(item))
+      .sort((a, b) => Number(isTaken(a)) - Number(isTaken(b)))
   const requiredOf = (item: SharedWish) =>
     item.requires_id ? everything.find((other) => other.id === item.requires_id) : undefined
   const items = visible(list.items)

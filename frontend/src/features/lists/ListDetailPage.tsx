@@ -5,6 +5,7 @@ import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom'
 
 import {
   useClearGift,
+  useMarkBought,
   useDeleteList,
   useDeleteWish,
   useInviteLink,
@@ -303,13 +304,14 @@ function WishCards({
   onAdd: () => void
 }) {
   const clearGift = useClearGift(listId)
+  const markBought = useMarkBought(listId)
   const watch = useWatchWish(listId)
   const confirm = useConfirm()
   const askForLink = useAskForLink()
 
   return (
     <>
-      <ErrorBanner error={clearGift.error ?? watch.error} />
+      <ErrorBanner error={clearGift.error ?? markBought.error ?? watch.error} />
       <div className={GIFT_GRID}>
         {wishes.map((wish) => (
           <GiftCard
@@ -321,7 +323,7 @@ function WishCards({
             url={wish.url}
             quantity={wish.quantity}
             notes={wish.notes}
-            taken={Boolean(wish.gifted)}
+            taken={Boolean(wish.gifted) || wish.bought}
             detail={
               wish.requires_title && interpolate(gettext('Va con «%s»'), [wish.requires_title])
             }
@@ -347,12 +349,16 @@ function WishCards({
             }
             onClick={() => onEdit(wish)}
             badge={
-              wish.gifted && (
-                <GiftBadge icon="check_circle">
-                  {wish.gifted_by_name
-                    ? interpolate(gettext('Regalato da %s'), [wish.gifted_by_name])
-                    : gettext('Regalato')}
-                </GiftBadge>
+              wish.bought ? (
+                <GiftBadge icon="shopping_bag">{gettext('Comprato')}</GiftBadge>
+              ) : (
+                wish.gifted && (
+                  <GiftBadge icon="check_circle">
+                    {wish.gifted_by_name
+                      ? interpolate(gettext('Regalato da %s'), [wish.gifted_by_name])
+                      : gettext('Regalato')}
+                  </GiftBadge>
+                )
               )
             }
             footer={
@@ -366,6 +372,20 @@ function WishCards({
                 onKeyDown={(event) => event.stopPropagation()}
               >
                 <WhereToBuy item={wish} className="-ml-2" />
+                {/* Se l'e' preso da se': sul link risulta preso e nessuno lo
+                    compra piu'. Non tocca (e non mostra) le spunte degli altri. */}
+                <button
+                  type="button"
+                  className="btn-text btn-sm -ml-2"
+                  disabled={markBought.isPending}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    markBought.mutate({ id: wish.id, bought: !wish.bought })
+                  }}
+                >
+                  <Icon name={wish.bought ? 'remove_shopping_cart' : 'shopping_bag'} size={18} />
+                  {wish.bought ? gettext('Non l’ho comprato') : gettext('L’ho comprato io')}
+                </button>
                 {wish.gifted && (
                   <button
                     type="button"

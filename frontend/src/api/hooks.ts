@@ -217,6 +217,18 @@ export function useClearGift(listId: UUID) {
   })
 }
 
+/** "Comprato" da chi scrive la lista (ADR 0021): `bought` vero lo segna. */
+export function useMarkBought(listId: UUID) {
+  const invalidate = useListInvalidation()
+  return useMutation({
+    mutationFn: ({ id, bought }: { id: UUID; bought: boolean }) => {
+      const url = `/api/lists/${listId}/items/${id}/bought`
+      return bought ? api.post<Wish>(url) : api.delete<Wish>(url)
+    },
+    onSuccess: invalidate,
+  })
+}
+
 /* --------------------------------------------------------- prezzi e avvisi -- */
 
 /** La campanella su un regalo della propria lista: `watch` vero la mette. */

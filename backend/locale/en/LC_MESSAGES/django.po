@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-15 12:44+0100\n"
+"POT-Creation-Date: 2026-12-08 12:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,7 +30,7 @@ msgstr "The extension was disconnected: connect it again."
 msgid "Il tuo account non puo' piu' usare Regalino: entra di nuovo dall'app."
 msgstr "Your account can no longer use Regalino: sign in again from the app."
 
-#: apps/gifts/images.py:63 apps/gifts/views.py:433
+#: apps/gifts/images.py:63 apps/gifts/views.py:453
 msgid "L'immagine e' troppo grande (massimo 10 MB)."
 msgstr "The image is too large (10 MB max)."
 
@@ -171,15 +171,15 @@ msgid ""
 "telefono."
 msgstr "I can't find a product image on that page: upload one from your phone."
 
-#: apps/gifts/models.py:281
+#: apps/gifts/models.py:303
 msgid "Idea"
 msgstr "Idea"
 
-#: apps/gifts/models.py:282
+#: apps/gifts/models.py:304
 msgid "Comprato"
 msgstr "Bought"
 
-#: apps/gifts/models.py:283
+#: apps/gifts/models.py:305
 msgid "Regalato"
 msgstr "Given"
 
@@ -210,62 +210,62 @@ msgstr "Price read from the shop link: it may change again."
 msgid "Il prezzo non puo' essere negativo."
 msgstr "The price can't be negative."
 
-#: apps/gifts/serializers.py:238
+#: apps/gifts/serializers.py:241
 msgid "Scegli un regalo di questa lista."
 msgstr "Pick a gift from this list."
 
-#: apps/gifts/serializers.py:241
+#: apps/gifts/serializers.py:244
 msgid "Un regalo non puo' andare con se stesso."
 msgstr "A gift can't go with itself."
 
-#: apps/gifts/serializers.py:248
+#: apps/gifts/serializers.py:251
 #, python-format
 msgid "«%(title)s» va gia' con questo regalo: sarebbe un giro."
 msgstr "“%(title)s” already goes with this gift: that would be a loop."
 
-#: apps/gifts/serializers.py:372
+#: apps/gifts/serializers.py:375
 msgid "Una lista non puo' includere se stessa."
 msgstr "A list can't include itself."
 
-#: apps/gifts/serializers.py:377
+#: apps/gifts/serializers.py:380
 msgid ""
 "Questa lista e' gia' dentro un'altra: non puo' includerne altre a sua volta."
 msgstr ""
 "This list already sits inside another one: it can't include lists in turn."
 
-#: apps/gifts/serializers.py:382
+#: apps/gifts/serializers.py:385
 msgid "Una delle liste non esiste piu'."
 msgstr "One of the lists no longer exists."
 
-#: apps/gifts/serializers.py:385
+#: apps/gifts/serializers.py:388
 #, python-format
 msgid "«%(title)s» include gia' altre liste: una inclusa non ne include."
 msgstr ""
 "“%(title)s” already includes other lists: an included list can't include any."
 
-#: apps/gifts/serializers.py:452
+#: apps/gifts/serializers.py:455
 msgid "Scrivi per chi e' il regalo."
 msgstr "Write who the gift is for."
 
-#: apps/gifts/serializers.py:707
+#: apps/gifts/serializers.py:715
 #, python-format
 msgid "Per %(name)s"
 msgstr "For %(name)s"
 
-#: apps/gifts/serializers.py:711
+#: apps/gifts/serializers.py:719
 #, python-format
 msgid "%(list)s di %(owner)s"
 msgstr "%(list)s by %(owner)s"
 
-#: apps/gifts/serializers.py:759
+#: apps/gifts/serializers.py:769
 msgid "Incolla un link oppure scegli un file."
 msgstr "Paste a link or choose a file."
 
-#: apps/gifts/serializers.py:787
+#: apps/gifts/serializers.py:797
 msgid "Troppi livelli di liste."
 msgstr "Too many levels of lists."
 
-#: apps/gifts/serializers.py:802
+#: apps/gifts/serializers.py:812
 msgid "Scegli almeno una lista da importare."
 msgstr "Choose at least one list to import."
 
@@ -277,36 +277,40 @@ msgstr "Only whoever created the list can do that."
 msgid "Attiva \"Mostrami cosa e' stato regalato\" per gestire le spunte."
 msgstr "Turn on \"Show me what has been given\" to manage the ticks."
 
-#: apps/gifts/views.py:258
+#: apps/gifts/views.py:278
 msgid "I suggerimenti non sono attivi su questo server."
 msgstr "Suggestions are not enabled on this server."
 
-#: apps/gifts/views.py:486
+#: apps/gifts/views.py:506
 msgid "In quella pagina non trovo il prodotto."
 msgstr "I can't find the product on that page."
 
-#: apps/gifts/views.py:579
+#: apps/gifts/views.py:599
 msgid "Non sono riuscito a leggere la lista."
 msgstr "I couldn't read the list."
 
-#: apps/gifts/views.py:692
+#: apps/gifts/views.py:712
 msgid "È una lista che scrivi tu: la trovi già in «Le mie liste»."
 msgstr "You write this list: it is already in “My lists”."
 
-#: apps/gifts/views.py:803
+#: apps/gifts/views.py:823
 msgid "Non puoi spuntare i regali della tua lista."
 msgstr "You can't tick the gifts on your own list."
 
-#: apps/gifts/views.py:808
+#: apps/gifts/views.py:828
 msgid "Qualcuno l'ha appena regalato: ricarica la lista."
 msgstr "Someone has just taken it: reload the list."
 
-#: apps/gifts/views.py:814
+#: apps/gifts/views.py:833
+msgid "Ce l'ha gia': se l'e' comprato da se'. Ricarica la lista."
+msgstr "They already have it: they bought it themselves. Reload the list."
+
+#: apps/gifts/views.py:839
 #, python-format
 msgid "Va con «%(title)s»: prima serve che qualcuno regali quello."
 msgstr "It goes with “%(title)s”: someone needs to give that one first."
 
-#: apps/gifts/views.py:858
+#: apps/gifts/views.py:883
 msgid "Solo chi l'ha spuntato puo' togliere la spunta."
 msgstr "Only whoever ticked it can untick it."
 

@@ -115,6 +115,14 @@ Nel form di un regalo si sceglie "Va con un altro regalo" (la custodia con le
 cuffie): sul link la card lo dice, e "Lo regalo io" si accende solo dopo che
 l'altro è stato preso (il server rifiuta con 409 prima). Stessa lista, niente giri.
 
+**Comprato** ([ADR 0021](docs/decisions/0021-comprato-da-chi-scrive-la-lista.md)).
+Un regalo della propria lista che ci si è presi da soli si segna con "L'ho
+comprato io" sulla card (e si toglie con "Non l'ho comprato"): prende il badge
+"Comprato", e sul link condiviso compare come preso ("Ce l'ha già"), esce da
+"Da prendere", non si spunta più (409) e sblocca quelli che vanno con lui.
+È un'altra cosa dalla spunta di chi regala: non la tocca e non la rivela,
+sorpresa o no. Lo segna anche chi scrive la lista insieme.
+
 **Dove trovarlo.** Dal link il server legge anche codice a barre (EAN/ISBN) e
 marca, se la pagina li dichiara. Su ogni regalo (delle proprie liste e del
 link condiviso) e su ogni idea c'è "Dove trovarlo": il negozio indicato e la ricerca dello stesso
@@ -399,7 +407,7 @@ rclone crypt. Chiavi, ripristino e controllo nel vault, nota "Backup offsite".
 
 ## Test
 
-197 test backend (`pytest` + `factory-boy`): login con cornhub finto
+207 test backend (`pytest` + `factory-boy`): login con cornhub finto
 (id_token firmati nel test: firma, state, nonce, redirect solo interni,
 aggancio per email verificata, account spento che perde la sessione e la
 chiave dell'estensione, logout verso cornhub), client AI di cornhub, export
@@ -415,7 +423,10 @@ della inclusa, un solo livello, solo liste proprie, chi scrive la lista inclusa
 non ne spunta i regali dal link della madre, lista inclusa eliminata che
 sparisce. Regali che vanno insieme: stessa lista, niente giri (anche a tre),
 409 finché l'altro non è preso, poi 201, regalo madre eliminato che libera
-l'altro. Quantità: default 1, 0 e 100 rifiutati, visibile sul link. Link lunghi
+l'altro. Comprato: lo segna e lo toglie solo chi scrive la lista, non tocca
+né rivela le spunte, sul link è preso (409) e sblocca chi ci va, esce dai
+liberi delle liste salvate, dai prezzi da rileggere e risulta preso nelle
+campanelle. Quantità: default 1, 0 e 100 rifiutati, visibile sul link. Link lunghi
 salvati puliti (Amazon → `/dp/ASIN`, via `utm_*`), fino a 2000 caratteri. Ispirami: cornhub finto che propone idee (quelle senza titolo si
 scartano), prompt con interessi ed esclusioni, funzione e utente giusti,
 503 senza AI, con risposta strana o con l'errore di cornhub (e il suo link),
